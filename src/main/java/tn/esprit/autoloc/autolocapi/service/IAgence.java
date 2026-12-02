@@ -4,9 +4,9 @@ import tn.esprit.autoloc.autolocapi.domain.Agence;
 import java.util.List;
 
 public interface IAgence {
-    Agence addAgence(Agence agence);
-    Agence updateAgence(Agence agence);
-    void deleteAgence(Long idAgence);
-    List<Agence> getAllAgences();
-    Agence getAgenceById(Long idAgence);
+    List<Agence> findAll();
+    Agence findById(Long id);
+    Agence create(Agence agence);
+    Agence update(Long id, Agence agence);
+    void deleteById(Long id);
 }

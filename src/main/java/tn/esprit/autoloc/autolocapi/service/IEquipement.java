@@ -4,9 +4,9 @@ import tn.esprit.autoloc.autolocapi.domain.Equipement;
 import java.util.List;
 
 public interface IEquipement {
-    Equipement addEquipement(Equipement equipement);
-    Equipement updateEquipement(Equipement equipement);
-    void deleteEquipement(Long idEquipement);
-    List<Equipement> getAllEquipements();
-    Equipement getEquipementById(Long idEquipement);
+    List<Equipement> findAll();
+    Equipement findById(Long id);
+    Equipement create(Equipement equipement);
+    Equipement update(Long id, Equipement equipement);
+    void deleteById(Long id);
 }

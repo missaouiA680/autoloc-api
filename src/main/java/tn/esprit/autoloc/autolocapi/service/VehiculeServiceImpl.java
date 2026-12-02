@@ -3,6 +3,7 @@ package tn.esprit.autoloc.autolocapi.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.autolocapi.domain.Vehicule;
+import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autolocapi.repository.IVehiculeRepository;
 import java.util.List;
 
@@ -13,27 +14,37 @@ public class VehiculeServiceImpl implements IVehicule {
     private IVehiculeRepository vehiculeRepository;
 
     @Override
-    public Vehicule addVehicule(Vehicule vehicule) {
-        return vehiculeRepository.save(vehicule);
-    }
-
-    @Override
-    public Vehicule updateVehicule(Vehicule vehicule) {
-        return vehiculeRepository.save(vehicule);
-    }
-
-    @Override
-    public void deleteVehicule(Long idVehicule) {
-        vehiculeRepository.deleteById(idVehicule);
-    }
-
-    @Override
-    public List<Vehicule> getAllVehicules() {
+    public List<Vehicule> findAll() {
         return vehiculeRepository.findAll();
     }
 
     @Override
-    public Vehicule getVehiculeById(Long idVehicule) {
-        return vehiculeRepository.findById(idVehicule).orElse(null);
+    public Vehicule findById(Long id) {
+        return vehiculeRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicule introuvable avec l'identifiant " + id));
+    }
+
+    @Override
+    public Vehicule create(Vehicule vehicule) {
+        return vehiculeRepository.save(vehicule);
+    }
+
+    @Override
+    public Vehicule update(Long id, Vehicule vehicule) {
+        Vehicule existing = findById(id);
+        existing.setImmatriculation(vehicule.getImmatriculation());
+        existing.setMarque(vehicule.getMarque());
+        existing.setModele(vehicule.getModele());
+        existing.setCategorie(vehicule.getCategorie());
+        existing.setTarifJournalier(vehicule.getTarifJournalier());
+        existing.setStatut(vehicule.getStatut());
+        existing.setAgence(vehicule.getAgence());
+        return vehiculeRepository.save(existing);
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        findById(id);
+        vehiculeRepository.deleteById(id);
     }
 }

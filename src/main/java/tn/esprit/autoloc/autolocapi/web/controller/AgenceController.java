@@ -1,40 +1,78 @@
 package tn.esprit.autoloc.autolocapi.web.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.autolocapi.domain.Agence;
 import tn.esprit.autoloc.autolocapi.service.IAgence;
+
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/agences")
+@RequestMapping("/agences")
+@Tag(name = "Agences", description = "Gestion des agences de location")
 public class AgenceController {
 
+    private final IAgence agenceService;
+
     @Autowired
-    private IAgence agenceService;
-
-    @PostMapping
-    public Agence addAgence(@RequestBody Agence agence) {
-        return agenceService.addAgence(agence);
-    }
-
-    @PutMapping
-    public Agence updateAgence(@RequestBody Agence agence) {
-        return agenceService.updateAgence(agence);
-    }
-
-    @DeleteMapping("/{id}")
-    public void deleteAgence(@PathVariable Long id) {
-        agenceService.deleteAgence(id);
+    public AgenceController(IAgence agenceService) {
+        this.agenceService = agenceService;
     }
 
     @GetMapping
-    public List<Agence> getAllAgences() {
-        return agenceService.getAllAgences();
+    @Operation(summary = "Lister toutes les agences")
+    @ApiResponse(responseCode = "200", description = "Liste des agences")
+    public List<Agence> findAll() {
+        return agenceService.findAll();
     }
 
     @GetMapping("/{id}")
-    public Agence getAgenceById(@PathVariable Long id) {
-        return agenceService.getAgenceById(id);
+    @Operation(summary = "Consulter une agence par ID")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Agence trouvée"),
+        @ApiResponse(responseCode = "404", description = "Agence introuvable")
+    })
+    public Agence findById(@Parameter(description = "Identifiant de l'agence") @PathVariable Long id) {
+        return agenceService.findById(id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Créer une agence")
+    @ApiResponses({
+        @ApiResponse(responseCode = "201", description = "Agence créée"),
+        @ApiResponse(responseCode = "400", description = "Données invalides")
+    })
+    public Agence create(@RequestBody Agence agence) {
+        return agenceService.create(agence);
+    }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Modifier une agence")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Agence modifiée"),
+        @ApiResponse(responseCode = "404", description = "Agence introuvable"),
+        @ApiResponse(responseCode = "400", description = "Données invalides")
+    })
+    public Agence update(@Parameter(description = "Identifiant de l'agence") @PathVariable Long id,
+                         @RequestBody Agence agence) {
+        return agenceService.update(id, agence);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Supprimer une agence")
+    @ApiResponses({
+        @ApiResponse(responseCode = "204", description = "Agence supprimée"),
+        @ApiResponse(responseCode = "404", description = "Agence introuvable")
+    })
+    public void deleteById(@Parameter(description = "Identifiant de l'agence") @PathVariable Long id) {
+        agenceService.deleteById(id);
     }
 }

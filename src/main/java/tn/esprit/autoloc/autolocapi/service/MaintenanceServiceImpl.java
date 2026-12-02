@@ -3,6 +3,7 @@ package tn.esprit.autoloc.autolocapi.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.autolocapi.domain.Maintenance;
+import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autolocapi.repository.IMaintenanceRepository;
 import java.util.List;
 
@@ -13,27 +14,34 @@ public class MaintenanceServiceImpl implements IMaintenance {
     private IMaintenanceRepository maintenanceRepository;
 
     @Override
-    public Maintenance addMaintenance(Maintenance maintenance) {
-        return maintenanceRepository.save(maintenance);
-    }
-
-    @Override
-    public Maintenance updateMaintenance(Maintenance maintenance) {
-        return maintenanceRepository.save(maintenance);
-    }
-
-    @Override
-    public void deleteMaintenance(Long idMaintenance) {
-        maintenanceRepository.deleteById(idMaintenance);
-    }
-
-    @Override
-    public List<Maintenance> getAllMaintenances() {
+    public List<Maintenance> findAll() {
         return maintenanceRepository.findAll();
     }
 
     @Override
-    public Maintenance getMaintenanceById(Long idMaintenance) {
-        return maintenanceRepository.findById(idMaintenance).orElse(null);
+    public Maintenance findById(Long id) {
+        return maintenanceRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Maintenance introuvable avec l'identifiant " + id));
+    }
+
+    @Override
+    public Maintenance create(Maintenance maintenance) {
+        return maintenanceRepository.save(maintenance);
+    }
+
+    @Override
+    public Maintenance update(Long id, Maintenance maintenance) {
+        Maintenance existing = findById(id);
+        existing.setDateDebut(maintenance.getDateDebut());
+        existing.setDateFin(maintenance.getDateFin());
+        existing.setDescription(maintenance.getDescription());
+        existing.setVehicule(maintenance.getVehicule());
+        return maintenanceRepository.save(existing);
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        findById(id);
+        maintenanceRepository.deleteById(id);
     }
 }

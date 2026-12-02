@@ -3,6 +3,7 @@ package tn.esprit.autoloc.autolocapi.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.autolocapi.domain.Equipement;
+import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autolocapi.repository.IEquipementRepository;
 import java.util.List;
 
@@ -13,27 +14,31 @@ public class EquipementServiceImpl implements IEquipement {
     private IEquipementRepository equipementRepository;
 
     @Override
-    public Equipement addEquipement(Equipement equipement) {
-        return equipementRepository.save(equipement);
-    }
-
-    @Override
-    public Equipement updateEquipement(Equipement equipement) {
-        return equipementRepository.save(equipement);
-    }
-
-    @Override
-    public void deleteEquipement(Long idEquipement) {
-        equipementRepository.deleteById(idEquipement);
-    }
-
-    @Override
-    public List<Equipement> getAllEquipements() {
+    public List<Equipement> findAll() {
         return equipementRepository.findAll();
     }
 
     @Override
-    public Equipement getEquipementById(Long idEquipement) {
-        return equipementRepository.findById(idEquipement).orElse(null);
+    public Equipement findById(Long id) {
+        return equipementRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Equipement introuvable avec l'identifiant " + id));
+    }
+
+    @Override
+    public Equipement create(Equipement equipement) {
+        return equipementRepository.save(equipement);
+    }
+
+    @Override
+    public Equipement update(Long id, Equipement equipement) {
+        Equipement existing = findById(id);
+        existing.setLibelle(equipement.getLibelle());
+        return equipementRepository.save(existing);
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        findById(id);
+        equipementRepository.deleteById(id);
     }
 }

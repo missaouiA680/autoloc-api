@@ -1,40 +1,78 @@
 package tn.esprit.autoloc.autolocapi.web.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.autolocapi.domain.Vehicule;
 import tn.esprit.autoloc.autolocapi.service.IVehicule;
+
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/vehicules")
+@RequestMapping("/vehicules")
+@Tag(name = "Véhicules", description = "Gestion des véhicules")
 public class VehiculeController {
 
+    private final IVehicule vehiculeService;
+
     @Autowired
-    private IVehicule vehiculeService;
-
-    @PostMapping
-    public Vehicule addVehicule(@RequestBody Vehicule vehicule) {
-        return vehiculeService.addVehicule(vehicule);
-    }
-
-    @PutMapping
-    public Vehicule updateVehicule(@RequestBody Vehicule vehicule) {
-        return vehiculeService.updateVehicule(vehicule);
-    }
-
-    @DeleteMapping("/{id}")
-    public void deleteVehicule(@PathVariable Long id) {
-        vehiculeService.deleteVehicule(id);
+    public VehiculeController(IVehicule vehiculeService) {
+        this.vehiculeService = vehiculeService;
     }
 
     @GetMapping
-    public List<Vehicule> getAllVehicules() {
-        return vehiculeService.getAllVehicules();
+    @Operation(summary = "Lister tous les véhicules")
+    @ApiResponse(responseCode = "200", description = "Liste des véhicules")
+    public List<Vehicule> findAll() {
+        return vehiculeService.findAll();
     }
 
     @GetMapping("/{id}")
-    public Vehicule getVehiculeById(@PathVariable Long id) {
-        return vehiculeService.getVehiculeById(id);
+    @Operation(summary = "Consulter un véhicule par ID")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Véhicule trouvé"),
+        @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
+    })
+    public Vehicule findById(@Parameter(description = "Identifiant du véhicule") @PathVariable Long id) {
+        return vehiculeService.findById(id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Créer un véhicule")
+    @ApiResponses({
+        @ApiResponse(responseCode = "201", description = "Véhicule créé"),
+        @ApiResponse(responseCode = "400", description = "Données invalides")
+    })
+    public Vehicule create(@RequestBody Vehicule vehicule) {
+        return vehiculeService.create(vehicule);
+    }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Modifier un véhicule")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Véhicule modifié"),
+        @ApiResponse(responseCode = "404", description = "Véhicule introuvable"),
+        @ApiResponse(responseCode = "400", description = "Données invalides")
+    })
+    public Vehicule update(@Parameter(description = "Identifiant du véhicule") @PathVariable Long id,
+                           @RequestBody Vehicule vehicule) {
+        return vehiculeService.update(id, vehicule);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Supprimer un véhicule")
+    @ApiResponses({
+        @ApiResponse(responseCode = "204", description = "Véhicule supprimé"),
+        @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
+    })
+    public void deleteById(@Parameter(description = "Identifiant du véhicule") @PathVariable Long id) {
+        vehiculeService.deleteById(id);
     }
 }

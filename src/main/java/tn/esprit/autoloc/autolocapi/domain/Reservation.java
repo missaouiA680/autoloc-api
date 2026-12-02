@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.autolocapi.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 
@@ -33,7 +34,9 @@ public class Reservation {
     @JoinColumn(name = "id_agence")
     private Agence agence;
 
+    // @JsonIgnore : enfant créé seul, on évite la boucle Reservation→Contrat→Reservation
     @OneToOne(mappedBy = "reservation", cascade = CascadeType.ALL)
+    @JsonIgnore
     private Contrat contrat;
 
     public Reservation() {}

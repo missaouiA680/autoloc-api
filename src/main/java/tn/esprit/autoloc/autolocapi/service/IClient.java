@@ -4,9 +4,9 @@ import tn.esprit.autoloc.autolocapi.domain.Client;
 import java.util.List;
 
 public interface IClient {
-    Client addClient(Client client);
-    Client updateClient(Client client);
-    void deleteClient(Long idClient);
-    List<Client> getAllClients();
-    Client getClientById(Long idClient);
+    List<Client> findAll();
+    Client findById(Long id);
+    Client create(Client client);
+    Client update(Long id, Client client);
+    void deleteById(Long id);
 }
