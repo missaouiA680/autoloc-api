@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.autolocapi.domain.Reservation;
 import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autolocapi.repository.IReservationRepository;
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -14,9 +15,7 @@ public class ReservationServiceImpl implements IReservation {
     private IReservationRepository reservationRepository;
 
     @Override
-    public List<Reservation> findAll() {
-        return reservationRepository.findAll();
-    }
+    public List<Reservation> findAll() { return reservationRepository.findAll(); }
 
     @Override
     public Reservation findById(Long id) {
@@ -25,9 +24,7 @@ public class ReservationServiceImpl implements IReservation {
     }
 
     @Override
-    public Reservation create(Reservation reservation) {
-        return reservationRepository.save(reservation);
-    }
+    public Reservation create(Reservation reservation) { return reservationRepository.save(reservation); }
 
     @Override
     public Reservation update(Long id, Reservation reservation) {
@@ -42,8 +39,11 @@ public class ReservationServiceImpl implements IReservation {
     }
 
     @Override
-    public void deleteById(Long id) {
-        findById(id);
-        reservationRepository.deleteById(id);
+    public void deleteById(Long id) { findById(id); reservationRepository.deleteById(id); }
+
+    // Partie V — Q14
+    @Override
+    public List<Reservation> findByDateDebutAfter(LocalDate date) {
+        return reservationRepository.findByDateDebutAfter(date);
     }
 }
