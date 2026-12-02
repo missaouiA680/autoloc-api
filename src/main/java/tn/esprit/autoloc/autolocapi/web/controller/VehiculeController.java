@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.autolocapi.domain.StatutVehicule;
 import tn.esprit.autoloc.autolocapi.domain.Vehicule;
 import tn.esprit.autoloc.autolocapi.service.IVehicule;
+import tn.esprit.autoloc.autolocapi.web.dto.VehiculeDTO;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -42,6 +43,16 @@ public class VehiculeController {
         return vehiculeService.findById(id);
     }
 
+    @GetMapping("/{id}/dto")
+    @Operation(summary = "Consulter un véhicule sous forme DTO (mapping manuel)")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "VehiculeDTO trouvé"),
+        @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
+    })
+    public VehiculeDTO getVehiculeDto(@Parameter(description = "Identifiant") @PathVariable Long id) {
+        return vehiculeService.getVehiculeDto(id);
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Créer un véhicule")
@@ -70,50 +81,46 @@ public class VehiculeController {
     })
     public void deleteById(@PathVariable Long id) { vehiculeService.deleteById(id); }
 
-    // ── Keyword Methods ────────────────────────────────────────────────────────
-
-    // Partie I — Q1 : findByMarque
     @GetMapping("/search/marque")
-    @Operation(summary = "Partie I — Q1 : Rechercher par marque exacte")
+    @Operation(summary = "Rechercher par marque exacte")
     @ApiResponse(responseCode = "200", description = "Liste des véhicules trouvés")
-    public List<Vehicule> findByMarque(
-            @Parameter(description = "Marque exacte (ex: Toyota)") @RequestParam String marque) {
+    public List<Vehicule> findByMarque(@RequestParam String marque) {
         return vehiculeService.findByMarque(marque);
     }
 
-    // Partie II — Q5 : findByMarqueContaining
     @GetMapping("/search/marque-like")
-    @Operation(summary = "Partie II — Q5 : Rechercher par marque contenant une chaîne")
+    @Operation(summary = "Rechercher par marque contenant une chaîne")
     @ApiResponse(responseCode = "200", description = "Liste des véhicules trouvés")
-    public List<Vehicule> findByMarqueContaining(
-            @Parameter(description = "Chaîne contenue dans la marque (ex: oy)") @RequestParam String marque) {
+    public List<Vehicule> findByMarqueContaining(@RequestParam String marque) {
         return vehiculeService.findByMarqueContaining(marque);
     }
 
-    // Partie III — Q8 : findByTarifJournalierGreaterThan
     @GetMapping("/search/tarif-sup")
-    @Operation(summary = "Partie III — Q8 : Rechercher les véhicules dont le tarif est supérieur à une valeur")
+    @Operation(summary = "Rechercher les véhicules dont le tarif est supérieur à une valeur")
     @ApiResponse(responseCode = "200", description = "Liste des véhicules trouvés")
-    public List<Vehicule> findByTarifJournalierGreaterThan(
-            @Parameter(description = "Tarif minimum (ex: 100)") @RequestParam BigDecimal tarif) {
+    public List<Vehicule> findByTarifJournalierGreaterThan(@RequestParam BigDecimal tarif) {
         return vehiculeService.findByTarifJournalierGreaterThan(tarif);
     }
 
-    // Partie IV — Q11 : findByMarqueAndStatut
     @GetMapping("/search/marque-statut")
-    @Operation(summary = "Partie IV — Q11 : Rechercher par marque ET statut")
+    @Operation(summary = "Rechercher par marque ET statut")
     @ApiResponse(responseCode = "200", description = "Liste des véhicules trouvés")
-    public List<Vehicule> findByMarqueAndStatut(
-            @Parameter(description = "Marque (ex: Toyota)") @RequestParam String marque,
-            @Parameter(description = "Statut (DISPONIBLE, LOUE, MAINTENANCE)") @RequestParam StatutVehicule statut) {
+    public List<Vehicule> findByMarqueAndStatut(@RequestParam String marque,
+                                                @RequestParam StatutVehicule statut) {
         return vehiculeService.findByMarqueAndStatut(marque, statut);
     }
 
-    // Partie VI — Q17 : findByStatutOrderByTarifJournalierAsc
     @GetMapping("/search/disponibles-tarif-asc")
-    @Operation(summary = "Partie VI — Q17 : Véhicules disponibles classés par tarif croissant")
+    @Operation(summary = "Véhicules disponibles classés par tarif croissant")
     @ApiResponse(responseCode = "200", description = "Liste triée des véhicules disponibles")
     public List<Vehicule> findDisponiblesTriesParTarif() {
         return vehiculeService.findByStatutOrderByTarifJournalierAsc(StatutVehicule.DISPONIBLE);
+    }
+
+    @GetMapping("/dto/statut")
+    @Operation(summary = "Projection JPQL — VehiculeDTO par statut")
+    @ApiResponse(responseCode = "200", description = "Liste de VehiculeDTO")
+    public List<VehiculeDTO> findVehiculeDtoByStatut(@RequestParam StatutVehicule statut) {
+        return vehiculeService.findVehiculeDtoByStatut(statut);
     }
 }
