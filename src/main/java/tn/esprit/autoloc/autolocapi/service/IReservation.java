@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.autolocapi.service;
 
 import tn.esprit.autoloc.autolocapi.domain.Reservation;
+import tn.esprit.autoloc.autolocapi.web.dto.ReservationResponseDto;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -11,6 +12,8 @@ public interface IReservation {
     Reservation update(Long id, Reservation reservation);
     void deleteById(Long id);
 
-    // Partie V — Q14
     List<Reservation> findByDateDebutAfter(LocalDate date);
+
+    List<ReservationResponseDto> getAllReservationDto();
+    List<ReservationResponseDto> getReservationsByClient(Long idClient);
 }

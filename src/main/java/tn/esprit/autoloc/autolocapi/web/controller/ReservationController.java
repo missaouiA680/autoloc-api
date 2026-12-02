@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.autolocapi.domain.Reservation;
 import tn.esprit.autoloc.autolocapi.service.IReservation;
+import tn.esprit.autoloc.autolocapi.web.dto.ReservationResponseDto;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -28,9 +29,11 @@ public class ReservationController {
     }
 
     @GetMapping
-    @Operation(summary = "Lister toutes les réservations")
+    @Operation(summary = "Lister toutes les réservations — retourne ReservationResponseDto")
     @ApiResponse(responseCode = "200", description = "Liste des réservations")
-    public List<Reservation> findAll() { return reservationService.findAll(); }
+    public List<ReservationResponseDto> findAll() {
+        return reservationService.getAllReservationDto();
+    }
 
     @GetMapping("/{id}")
     @Operation(summary = "Consulter une réservation par ID")
@@ -40,6 +43,14 @@ public class ReservationController {
     })
     public Reservation findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return reservationService.findById(id);
+    }
+
+    @GetMapping("/client/{idClient}")
+    @Operation(summary = "Consulter les réservations d'un client")
+    @ApiResponse(responseCode = "200", description = "Liste des réservations du client")
+    public List<ReservationResponseDto> getByClient(
+            @Parameter(description = "Identifiant du client") @PathVariable Long idClient) {
+        return reservationService.getReservationsByClient(idClient);
     }
 
     @PostMapping
@@ -72,14 +83,10 @@ public class ReservationController {
     })
     public void deleteById(@PathVariable Long id) { reservationService.deleteById(id); }
 
-    // ── Keyword Methods ────────────────────────────────────────────────────────
-
-    // Partie V — Q14 : findByDateDebutAfter
     @GetMapping("/search/date-debut-apres")
-    @Operation(summary = "Partie V — Q14 : Réservations dont la date de début est postérieure à une date")
+    @Operation(summary = "Réservations dont la date de début est postérieure à une date")
     @ApiResponse(responseCode = "200", description = "Liste des réservations trouvées")
     public List<Reservation> findByDateDebutAfter(
-            @Parameter(description = "Date (format AAAA-MM-JJ, ex: 2026-01-01)")
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         return reservationService.findByDateDebutAfter(date);
     }

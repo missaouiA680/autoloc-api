@@ -5,11 +5,14 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.autolocapi.domain.Client;
 import tn.esprit.autoloc.autolocapi.service.IClient;
+import tn.esprit.autoloc.autolocapi.web.dto.ClientRequestDto;
+import tn.esprit.autoloc.autolocapi.web.dto.ClientResponseDto;
 
 import java.util.List;
 
@@ -28,40 +31,36 @@ public class ClientController {
     @GetMapping
     @Operation(summary = "Lister tous les clients")
     @ApiResponse(responseCode = "200", description = "Liste des clients")
-    public List<Client> findAll() {
-        return clientService.findAll();
-    }
+    public List<Client> findAll() { return clientService.findAll(); }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Consulter un client par ID")
+    @Operation(summary = "Consulter un client par ID — retourne ClientResponseDto")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Client trouvé"),
         @ApiResponse(responseCode = "404", description = "Client introuvable")
     })
-    public Client findById(@Parameter(description = "Identifiant du client") @PathVariable Long id) {
-        return clientService.findById(id);
+    public ClientResponseDto getClientDto(@Parameter(description = "Identifiant du client") @PathVariable Long id) {
+        return clientService.getClientDto(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Créer un client")
+    @Operation(summary = "Créer un client via ClientRequestDto")
     @ApiResponses({
         @ApiResponse(responseCode = "201", description = "Client créé"),
         @ApiResponse(responseCode = "400", description = "Données invalides")
     })
-    public Client create(@RequestBody Client client) {
-        return clientService.create(client);
+    public ClientResponseDto create(@Valid @RequestBody ClientRequestDto dto) {
+        return clientService.createFromDto(dto);
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "Modifier un client")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Client modifié"),
-        @ApiResponse(responseCode = "404", description = "Client introuvable"),
-        @ApiResponse(responseCode = "400", description = "Données invalides")
+        @ApiResponse(responseCode = "404", description = "Client introuvable")
     })
-    public Client update(@Parameter(description = "Identifiant du client") @PathVariable Long id,
-                         @RequestBody Client client) {
+    public Client update(@PathVariable Long id, @RequestBody Client client) {
         return clientService.update(id, client);
     }
 
@@ -72,7 +71,5 @@ public class ClientController {
         @ApiResponse(responseCode = "204", description = "Client supprimé"),
         @ApiResponse(responseCode = "404", description = "Client introuvable")
     })
-    public void deleteById(@Parameter(description = "Identifiant du client") @PathVariable Long id) {
-        clientService.deleteById(id);
-    }
+    public void deleteById(@PathVariable Long id) { clientService.deleteById(id); }
 }

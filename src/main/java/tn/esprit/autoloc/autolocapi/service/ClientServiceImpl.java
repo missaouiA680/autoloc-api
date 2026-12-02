@@ -5,6 +5,9 @@ import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.autolocapi.domain.Client;
 import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autolocapi.repository.IClientRepository;
+import tn.esprit.autoloc.autolocapi.web.dto.ClientMapper;
+import tn.esprit.autoloc.autolocapi.web.dto.ClientRequestDto;
+import tn.esprit.autoloc.autolocapi.web.dto.ClientResponseDto;
 import java.util.List;
 
 @Service
@@ -13,10 +16,11 @@ public class ClientServiceImpl implements IClient {
     @Autowired
     private IClientRepository clientRepository;
 
+    @Autowired
+    private ClientMapper clientMapper;
+
     @Override
-    public List<Client> findAll() {
-        return clientRepository.findAll();
-    }
+    public List<Client> findAll() { return clientRepository.findAll(); }
 
     @Override
     public Client findById(Long id) {
@@ -25,9 +29,7 @@ public class ClientServiceImpl implements IClient {
     }
 
     @Override
-    public Client create(Client client) {
-        return clientRepository.save(client);
-    }
+    public Client create(Client client) { return clientRepository.save(client); }
 
     @Override
     public Client update(Long id, Client client) {
@@ -42,8 +44,17 @@ public class ClientServiceImpl implements IClient {
     }
 
     @Override
-    public void deleteById(Long id) {
-        findById(id);
-        clientRepository.deleteById(id);
+    public void deleteById(Long id) { findById(id); clientRepository.deleteById(id); }
+
+    @Override
+    public ClientResponseDto createFromDto(ClientRequestDto dto) {
+        Client client = clientMapper.toEntity(dto);
+        Client saved = clientRepository.save(client);
+        return clientMapper.toResponseDto(saved);
+    }
+
+    @Override
+    public ClientResponseDto getClientDto(Long id) {
+        return clientMapper.toResponseDto(findById(id));
     }
 }

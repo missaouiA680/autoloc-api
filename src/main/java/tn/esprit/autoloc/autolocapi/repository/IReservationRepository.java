@@ -8,6 +8,7 @@ import java.util.List;
 
 public interface IReservationRepository extends JpaRepository<Reservation, Long> {
 
-    // Partie V — Q14 : Rechercher les réservations dont la date de début est postérieure à une date donnée
     List<Reservation> findByDateDebutAfter(LocalDate date);
+
+    List<Reservation> findByClientIdClient(Long idClient);
 }
